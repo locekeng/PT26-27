@@ -6,7 +6,7 @@ export default function Revele({ children, as: Balise = 'section', className = '
   const [visible, setVisible] = useState(false)
   useEffect(() => {
     const el = ref.current
-    if (!el || !('IntersectionObserver' in window)) return setVisible(true)
+    if (!el || !('IntersectionObserver' in window)) { setVisible(true); return }
     const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect() } },
                                          { threshold: 0.12 })
     obs.observe(el)

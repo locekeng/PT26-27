@@ -18,7 +18,9 @@ const EspaceCommercant = lazy(() => import('./pages/EspaceCommercant'))
 export default function App() {
   const { toast } = useApp()
   const { pathname } = useLocation()
-  useEffect(() => window.scrollTo({ top: 0, behavior: 'instant' }), [pathname])
+  // accolades obligatoires : dans les navigateurs récents, scrollTo renvoie une promesse,
+  // que React prendrait pour une fonction de nettoyage (page blanche « destroy is not a function »)
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [pathname])
   return (
     <>
       <Entete />

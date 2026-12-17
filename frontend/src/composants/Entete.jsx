@@ -36,7 +36,7 @@ export default function Entete() {
     return () => window.removeEventListener('scroll', f)
   }, [])
   useEffect(() => {
-    if (!utilisateur) return setNonLues(0)
+    if (!utilisateur) { setNonLues(0); return }
     const charger = () => api('/notifications/', { params: { non_lues: 1 } }).then((n) => setNonLues(n.length)).catch(() => {})
     charger()
     const t = setInterval(charger, 60000)

@@ -42,12 +42,21 @@ export async function api(chemin, { methode = 'GET', corps, params, reessai = tr
   const entetes = formulaire ? {} : { 'Content-Type': 'application/json' }
   const j = jetons.lire()
   if (j?.access) entetes.Authorization = `Bearer ${j.access}`
-  const r = await fetch(url, { method: methode, headers: entetes, body: corps ? (formulaire ? corps : JSON.stringify(corps)) : undefined })
+  let r
+  try {
+    r = await fetch(url, { method: methode, headers: entetes, body: corps ? (formulaire ? corps : JSON.stringify(corps)) : undefined })
+  } catch {
+    throw new ErreurApi(0, 'Connexion impossible : vérifiez votre réseau.')
+  }
   if (r.status === 401 && reessai && j?.refresh && (await rafraichir())) {
     return api(chemin, { methode, corps, params, reessai: false })
   }
   const texte = await r.text()
-  const donnees = texte ? JSON.parse(texte) : null
+  let donnees = null
+  try { donnees = texte ? JSON.parse(texte) : null } catch {
+    // réponse non JSON : en général, le serveur Django n'est pas lancé (le proxy de Vite renvoie une erreur)
+    throw new ErreurApi(r.status, `Le serveur ne répond pas correctement (code ${r.status}). Le back-end Django est-il lancé ?`)
+  }
   if (!r.ok) throw new ErreurApi(r.status, donnees)
   return donnees
 }
