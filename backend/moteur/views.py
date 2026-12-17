@@ -32,9 +32,13 @@ class RechercheView(APIView):
         d = s.validated_data
         pos = _position(d)
         resultats = []
-        for t in services.index().recherche_approximative(d["q"], k=5):
+        trouves = services.index().recherche_approximative(d["q"], k=5)
+        images = {p.id: (p.image.url if p.image else None)
+                  for p in Produit.objects.filter(id__in=[t.produit_id for t in trouves])}
+        for t in trouves:
             offres = services.offres_notees(t.produit_id, pos, s.poids(), d["equitable"], d["quantite"])
-            resultats.append({"produit_id": t.produit_id, "produit": t.nom, "pertinence": round(t.score, 1),
+            resultats.append({"produit_id": t.produit_id, "produit": t.nom, "image": images.get(t.produit_id),
+                              "pertinence": round(t.score, 1),
                               "offres": OffreSortieSerializer(offres[:d["k"]], many=True).data})
         return Response({"requete": d["q"], "position": pos, "resultats": resultats})
 

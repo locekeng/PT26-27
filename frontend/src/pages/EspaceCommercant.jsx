@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, fcfa } from '../api'
 import { useApp } from '../contexte'
+import DepotImage from '../composants/DepotImage'
 import { ICONES_PV } from '../icones'
+
+const STATUTS = { en_attente: 'en attente', acceptee: 'publiée', refusee: 'refusée' }
 
 export default function EspaceCommercant() {
   const { utilisateur, quartiers, notifier } = useApp()
@@ -12,10 +15,15 @@ export default function EspaceCommercant() {
   const [prix, setPrix] = useState({ produit: '', point_vente: '', prix: '', quantite: 1, disponible: true })
   const [nv, setNv] = useState({ nom: '', type: 'boutique', taille: 'petit', quartier: '', telephone: '' })
   const [erreur, setErreur] = useState('')
+  const [photos, setPhotos] = useState({})              // {id du point de vente: fichier choisi}
+  const [proposition, setProposition] = useState({ produit: '', image: null })
+  const [propositions, setPropositions] = useState([])
+  const [envoi, setEnvoi] = useState(false)
 
   const charger = () => {
     api('/points-vente/', { params: { mes: 1 } }).then(setPvs).catch(() => {})
     api('/releves/', { params: { mes: 1, limit: 15 } }).then((d) => setReleves(d.results || [])).catch(() => {})
+    api('/images-proposees/').then(setPropositions).catch(() => {})
   }
   useEffect(() => {
     if (!utilisateur) return
@@ -36,6 +44,28 @@ export default function EspaceCommercant() {
       notifier('Point de vente enregistré : il sera visible après validation.')
       setNv({ ...nv, nom: '' }); charger()
     } catch (err) { setErreur(err.message) }
+  }
+  const envoyerPhoto = async (pv) => {
+    const fd = new FormData()
+    fd.append('photo', photos[pv.id])
+    setEnvoi(true); setErreur('')
+    try {
+      await api(`/points-vente/${pv.id}/`, { methode: 'PATCH', corps: fd })
+      notifier('Photo de la boutique mise à jour.')
+      setPhotos({ ...photos, [pv.id]: null }); charger()
+    } catch (err) { setErreur(err.message) } finally { setEnvoi(false) }
+  }
+  const proposer = async (e) => {
+    e.preventDefault()
+    const fd = new FormData()
+    fd.append('produit', proposition.produit)
+    fd.append('image', proposition.image)
+    setEnvoi(true); setErreur('')
+    try {
+      await api('/images-proposees/', { methode: 'POST', corps: fd })
+      notifier('Photo envoyée : elle sera publiée après validation.')
+      setProposition({ produit: '', image: null }); charger()
+    } catch (err) { setErreur(err.message) } finally { setEnvoi(false) }
   }
   const publier = async (e) => {
     e.preventDefault(); setErreur('')
@@ -75,9 +105,15 @@ export default function EspaceCommercant() {
           <div className="panneau" style={{ marginBottom: 18 }}>
             <h3 style={{ marginTop: 0 }}>Mes points de vente</h3>
             {pvs.length === 0 ? <p className="lieu">Aucun pour l'instant : ajoutez-en un ci-dessous.</p> : pvs.map((p) => (
-              <div key={p.id} className="offre" style={{ gridTemplateColumns: '34px 1fr auto', marginBottom: 8 }}>
-                <div style={{ fontSize: 24 }}>{ICONES_PV[p.type]}</div><div><b>{p.nom}</b><div className="meta">{p.quartier_nom}</div></div>
-                <span className={`etiquette-tag ${p.valide ? '' : 'petit'}`}>{p.valide ? 'visible' : 'en attente'}</span>
+              <div key={p.id} style={{ marginBottom: 14 }}>
+                <div className="offre" style={{ gridTemplateColumns: '44px 1fr auto', marginBottom: 8, cursor: 'default' }}>
+                  <div style={{ fontSize: 24 }}>{p.photo ? <img className="photo-pv" style={{ width: 40, height: 40 }} src={p.photo} alt="" /> : ICONES_PV[p.type]}</div>
+                  <div><b>{p.nom}</b><div className="meta">{p.quartier_nom}</div></div>
+                  <span className={`etiquette-tag ${p.valide ? '' : 'petit'}`}>{p.valide ? 'visible' : 'en attente'}</span>
+                </div>
+                <DepotImage valeur={photos[p.id]} actuelle={p.photo} texte={p.photo ? 'Changer la photo de la boutique' : 'Ajouter une photo de la boutique'}
+                            onChange={(f) => setPhotos({ ...photos, [p.id]: f })} />
+                {photos[p.id] && <button className="bouton" style={{ marginTop: 8 }} disabled={envoi} onClick={() => envoyerPhoto(p)}>{envoi ? 'Envoi…' : 'Enregistrer la photo'}</button>}
               </div>
             ))}
             <form onSubmit={ajouterPv} style={{ marginTop: 14 }}>
@@ -91,6 +127,26 @@ export default function EspaceCommercant() {
               <button className="bouton secondaire">+ Ajouter</button>
             </form>
           </div>
+          <form className="panneau" style={{ marginBottom: 18 }} onSubmit={proposer}>
+            <h3 style={{ marginTop: 0 }}>📷 Photo d'un produit</h3>
+            <p className="lieu">Proposez une photo pour un produit du catalogue. Elle apparaîtra après validation par l'équipe.</p>
+            <div className="champ"><label>Produit</label>
+              <select required value={proposition.produit} onChange={(e) => setProposition({ ...proposition, produit: e.target.value })}>
+                <option value="">—</option>{produits.map((p) => <option key={p.id} value={p.id}>{p.nom}{p.image ? ' (a déjà une photo)' : ''}</option>)}
+              </select></div>
+            <DepotImage valeur={proposition.image} onChange={(f) => setProposition({ ...proposition, image: f })} />
+            <button className="bouton" style={{ marginTop: 12 }} disabled={!proposition.image || !proposition.produit || envoi}>{envoi ? 'Envoi…' : 'Envoyer la photo'}</button>
+            {propositions.length > 0 && (
+              <div style={{ marginTop: 14 }}>
+                {propositions.slice(0, 6).map((p) => (
+                  <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0', borderBottom: '1px solid var(--bord)', fontSize: 14 }}>
+                    <img className="photo-pv" style={{ width: 36, height: 36 }} src={p.image} alt="" />
+                    <span style={{ flex: 1 }}>{p.produit_nom}</span><span className={`statut ${p.statut}`}>{STATUTS[p.statut]}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </form>
           <div className="panneau">
             <h3 style={{ marginTop: 0 }}>Mes derniers prix</h3>
             {releves.length === 0 ? <p className="lieu">Aucun prix publié.</p> : releves.map((r) => (

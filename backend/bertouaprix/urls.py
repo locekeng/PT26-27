@@ -1,10 +1,12 @@
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter
 
-from catalogue.views import (CategorieViewSet, PointVenteViewSet, ProduitViewSet, QuartierViewSet,
-                             SynonymeViewSet)
+from catalogue.views import (CategorieViewSet, ImageProposeeViewSet, PointVenteViewSet, ProduitViewSet,
+                             QuartierViewSet, SynonymeViewSet)
 from moteur.views import EquiteView, OffresProduitView, PanierView, RechercheView
 from releves.views import (AlerteViewSet, BonnesAffairesView, HistoriqueView, NotificationViewSet,
                             ReleveViewSet)
@@ -18,6 +20,7 @@ router.register("produits", ProduitViewSet, basename="produit")
 router.register("synonymes", SynonymeViewSet)
 router.register("points-vente", PointVenteViewSet, basename="pointvente")
 router.register("releves", ReleveViewSet, basename="releve")
+router.register("images-proposees", ImageProposeeViewSet, basename="imageproposee")
 router.register("alertes", AlerteViewSet, basename="alerte")
 router.register("notifications", NotificationViewSet, basename="notification")
 
@@ -34,3 +37,7 @@ urlpatterns = [
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
 ]
+
+# En développement, Django sert lui-même les images ; en production, c'est le serveur web (nginx).
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

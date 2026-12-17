@@ -81,6 +81,7 @@ class Offre:
     n_confirmations: int
     date_releve: object  # datetime ou chaîne ISO 8601
     disponible: bool = True
+    photo_pv: str = ""          # URL de la photo du point de vente, s'il y en a une
     prix_unitaire: float = 0.0
     distance_km: float | None = None
     cout_transport: float = 0.0

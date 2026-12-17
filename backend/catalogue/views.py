@@ -1,12 +1,13 @@
 from django.db.models import Q
-from rest_framework import permissions, viewsets
+from rest_framework import mixins, permissions, viewsets
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.exceptions import PermissionDenied
 
 from comptes.permissions import AdminOuLecture, est_admin
 
-from .models import Categorie, PointVente, Produit, Quartier, Synonyme
-from .serializers import (CategorieSerializer, PointVenteSerializer, ProduitSerializer,
-                          QuartierSerializer, SynonymeSerializer)
+from .models import Categorie, ImageProposee, PointVente, Produit, Quartier, Synonyme
+from .serializers import (CategorieSerializer, ImageProposeeSerializer, PointVenteSerializer,
+                          ProduitSerializer, QuartierSerializer, SynonymeSerializer)
 
 
 class CategorieViewSet(viewsets.ModelViewSet):
@@ -22,9 +23,10 @@ class QuartierViewSet(viewsets.ModelViewSet):
 
 
 class ProduitViewSet(viewsets.ModelViewSet):
-    """Catalogue. Filtre : ?categorie=<id>."""
+    """Catalogue. Filtre : ?categorie=<id>. Image : envoi en multipart (admin)."""
     serializer_class = ProduitSerializer
     permission_classes = [AdminOuLecture]
+    parser_classes = [JSONParser, MultiPartParser, FormParser]
 
     def get_queryset(self):
         qs = Produit.objects.select_related("categorie").prefetch_related("synonymes")
@@ -56,6 +58,7 @@ class PointVenteViewSet(viewsets.ModelViewSet):
     par un administrateur. Filtre : ?mes=1 pour ses propres points de vente."""
     serializer_class = PointVenteSerializer
     permission_classes = [PeutGererPointVente]
+    parser_classes = [JSONParser, MultiPartParser, FormParser]
 
     def get_queryset(self):
         u = self.request.user
@@ -79,3 +82,24 @@ class PointVenteViewSet(viewsets.ModelViewSet):
         if not est_admin(self.request.user) and "valide" in self.request.data:
             raise PermissionDenied("Seul un administrateur valide un point de vente.")
         serializer.save()
+
+
+class PeutProposerImage(permissions.BasePermission):
+    def has_permission(self, request, view):
+        u = request.user
+        return u.is_authenticated and (est_admin(u) or u.role in ("commercant", "enqueteur"))
+
+
+class ImageProposeeViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, viewsets.GenericViewSet):
+    """Photos de produits proposées par les commerçants (multipart : produit, image).
+    Elles deviennent l'image du produit après validation dans le tableau de bord."""
+    serializer_class = ImageProposeeSerializer
+    permission_classes = [PeutProposerImage]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def get_queryset(self):
+        qs = ImageProposee.objects.select_related("produit")
+        return qs if est_admin(self.request.user) else qs.filter(auteur=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(auteur=self.request.user)

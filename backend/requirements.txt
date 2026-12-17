@@ -9,3 +9,4 @@ pulp>=2.8,<3              # PuLP 3+ a changé son API ; la 2.x inclut le solveur
 rapidfuzz>=3.6
 pytest>=8.0
 pytest-django>=4.8
+Pillow>=10               # images des produits et des points de vente

@@ -357,3 +357,21 @@ body { background: var(--blanc); }
   .titre-section h3 { font-size: 17px; }
   .titre-section a { white-space: nowrap; }
 }
+
+/* ---------- Images envoyées ---------- */
+img.photo { width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.03); transition: opacity .45s ease, transform .6s ease; }
+img.photo.chargee { opacity: 1; transform: none; }
+.carte-produit:hover img.photo { transform: scale(1.06); }
+.carte-produit .visuel, .visuel-mini, .produit-entete .visuel-xl, .ico-resultat { overflow: hidden; }
+.ico-resultat { width: 80px; height: 80px; border-radius: 12px; display: grid; place-items: center; }
+.ico-resultat img.photo { border-radius: 12px; }
+.photo-pv { width: 26px; height: 26px; border-radius: 6px; object-fit: cover; vertical-align: middle; margin-right: 6px; }
+.zone-depot { display: flex; align-items: center; gap: 14px; padding: 12px; border: 2px dashed var(--bleu-200); border-radius: 12px;
+  background: var(--bleu-50); cursor: pointer; transition: border-color var(--transition), background var(--transition); font-size: 14px; }
+.zone-depot:hover, .zone-depot.survol { border-color: var(--bleu-600); background: var(--bleu-100); }
+.zone-depot input { display: none; }
+.zone-depot .apercu-depot { width: 64px; height: 64px; border-radius: 10px; background: #fff; display: grid; place-items: center; overflow: hidden; font-size: 26px; flex: none; }
+.zone-depot .apercu-depot img { width: 100%; height: 100%; object-fit: cover; }
+.statut { font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+.statut.en_attente { background: #FFF3CC; color: #7a5a00; } .statut.acceptee { background: #E3F6E8; color: var(--vert-eco); }
+.statut.refusee { background: #fbeae6; color: var(--rouge); }

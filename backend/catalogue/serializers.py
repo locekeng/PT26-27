@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Categorie, PointVente, Produit, Quartier, Synonyme
+from .models import Categorie, ImageProposee, PointVente, Produit, Quartier, Synonyme
 
 
 class CategorieSerializer(serializers.ModelSerializer):
@@ -21,7 +21,7 @@ class ProduitSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Produit
-        fields = ["id", "nom", "categorie", "categorie_nom", "unite_ref", "synonymes"]
+        fields = ["id", "nom", "categorie", "categorie_nom", "unite_ref", "image", "synonymes"]
 
 
 class SynonymeSerializer(serializers.ModelSerializer):
@@ -36,5 +36,14 @@ class PointVenteSerializer(serializers.ModelSerializer):
     class Meta:
         model = PointVente
         fields = ["id", "nom", "type", "taille", "quartier", "quartier_nom", "lat", "lon", "telephone",
-                  "proprietaire", "valide"]
+                  "photo", "proprietaire", "valide"]
         read_only_fields = ["proprietaire", "valide"]
+
+
+class ImageProposeeSerializer(serializers.ModelSerializer):
+    produit_nom = serializers.CharField(source="produit.nom", read_only=True)
+
+    class Meta:
+        model = ImageProposee
+        fields = ["id", "produit", "produit_nom", "image", "statut", "cree_le"]
+        read_only_fields = ["statut", "cree_le"]

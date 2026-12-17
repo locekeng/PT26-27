@@ -5,7 +5,7 @@ import Courbe from '../composants/Courbe'
 import Revele from '../composants/Revele'
 import TitreSection from '../composants/TitreSection'
 import { useApp } from '../contexte'
-import { iconeProduit } from '../icones'
+import Visuel from '../composants/Visuel'
 
 const CarteOffres = lazy(() => import('../composants/CarteOffres'))
 const PROFILS = {
@@ -64,7 +64,7 @@ export default function Produit() {
   return (
     <>
       <div className="produit-entete">
-        <div className="visuel-xl">{iconeProduit(produit.nom)}</div>
+        <div className="visuel-xl"><Visuel nom={produit.nom} image={produit.image} /></div>
         <div>
           <Link to={`/recherche?categorie=${produit.categorie}`} className="etiquette-tag">{produit.categorie_nom}</Link>
           <h1 style={{ margin: '8px 0 4px', fontSize: 30 }}>{produit.nom}</h1>
@@ -102,6 +102,7 @@ export default function Produit() {
                <div key={o.releve_id} className={`offre ${choisie === o.releve_id ? 'choisie' : ''}`} onClick={() => setChoisie(o.releve_id)}>
                  <div className="rang">{k + 1}</div>
                  <div>
+                   {o.photo_pv && <img className="photo-pv" src={o.photo_pv} alt="" loading="lazy" />}
                    <b>{o.point_vente}</b> <span className={`etiquette-tag ${o.taille === 'petit' ? 'petit' : ''}`}>{o.taille === 'petit' ? 'petit vendeur' : o.type}</span>
                    <div className="meta">📍 {o.quartier}{o.distance_km !== null && ` · ${o.distance_km} km · trajet ${fcfa(o.cout_transport)}`}</div>
                    <div className="meta">

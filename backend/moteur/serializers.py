@@ -42,6 +42,7 @@ class OffreSortieSerializer(serializers.Serializer):
     releve_id = serializers.IntegerField()
     point_vente_id = serializers.IntegerField()
     point_vente = serializers.CharField()
+    photo_pv = serializers.CharField()
     type = serializers.CharField(source="type_pv")
     taille = serializers.CharField(source="taille_pv")
     quartier = serializers.CharField()

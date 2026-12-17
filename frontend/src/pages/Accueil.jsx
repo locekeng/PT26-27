@@ -4,9 +4,10 @@ import { api, fcfa } from '../api'
 import Carrousel from '../composants/Carrousel'
 import CarteProduit, { SqueletteProduits } from '../composants/CarteProduit'
 import Revele from '../composants/Revele'
+import Visuel from '../composants/Visuel'
 import TitreSection from '../composants/TitreSection'
 import { useApp } from '../contexte'
-import { iconeCategorie, iconeProduit, ICONES_PV } from '../icones'
+import { iconeCategorie, ICONES_PV } from '../icones'
 
 const TYPES_PV = [
   ['marche', 'Marchés', 'Étals et vendeuses : souvent les prix les plus bas sur le frais', 'v1'],
@@ -77,7 +78,7 @@ export default function Accueil() {
           <div className="grille-mini cascade">
             {essentiels.map((a) => (
               <Link key={a.produit_id} to={`/produits/${a.produit_id}`} className="carte-mini">
-                <div className="visuel-mini">{iconeProduit(a.produit)}</div>
+                <div className="visuel-mini"><Visuel nom={a.produit} image={a.image} /></div>
                 <span>{a.produit}</span>
                 <b>{a.remise_pct > 0 ? `JUSQU'À -${a.remise_pct} %` : `DÈS ${fcfa(a.meilleur_prix)}`}</b>
               </Link>

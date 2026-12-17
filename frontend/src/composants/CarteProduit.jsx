@@ -2,13 +2,13 @@ import { Link } from 'react-router-dom'
 import { fcfa } from '../api'
 
 const PAR = { kg: '/ kg', L: '/ L', piece: '', sac25kg: '/ sac' }
-import { iconeProduit } from '../icones'
+import Visuel from './Visuel'
 
 export default function CarteProduit({ a }) {
   return (
     <Link to={`/produits/${a.produit_id}`} className="carte-produit">
       {a.remise_pct > 0 && <div className="badge-remise">{a.remise_pct}%<small>MOINS</small></div>}
-      <div className="visuel"><span>{iconeProduit(a.produit)}</span></div>
+      <div className="visuel"><Visuel nom={a.produit} image={a.image} /></div>
       <div className="corps">
         <div className="nom">{a.produit}</div>
         <div className="prix-ligne">

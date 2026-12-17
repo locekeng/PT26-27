@@ -29,7 +29,8 @@ def vers_offre(r: RelevePrix) -> Offre:
                  type_pv=pv.type, taille_pv=pv.taille, quartier=pv.quartier.nom, lat=pv.lat, lon=pv.lon,
                  prix=r.prix, quantite=r.quantite, source=r.source,
                  n_confirmations=getattr(r, "n_confirmations", 0),
-                 date_releve=r.date_releve, disponible=r.disponible)
+                 date_releve=r.date_releve, disponible=r.disponible,
+                 photo_pv=pv.photo.url if pv.photo else "")
 
 
 def offres_courantes(produit_ids=None) -> list[Offre]:
@@ -123,7 +124,8 @@ def bonnes_affaires(categorie_id=None, limite: int = 10, maintenant=None) -> lis
         p = produits[p_id]
         meilleur = o.prix / o.quantite
         repere = statistics.median(pu_30j[p_id]) if pu_30j[p_id] else meilleur
-        res.append({"produit_id": p_id, "produit": p.nom, "categorie_id": p.categorie_id,
+        res.append({"produit_id": p_id, "produit": p.nom, "image": p.image.url if p.image else None,
+                    "categorie_id": p.categorie_id,
                     "categorie": p.categorie.nom, "unite": p.unite_ref,
                     "meilleur_prix": round(meilleur), "prix_repere": round(repere),
                     "economie": max(0, round(repere - meilleur)),

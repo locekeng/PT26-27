@@ -24,7 +24,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        navigateFallbackDenylist: [/^\/api/, /^\/admin/],
+        navigateFallbackDenylist: [/^\/api/, /^\/admin/, /^\/media/],
         runtimeCaching: [
           {
             // Données de l'API : réseau d'abord, cache si hors connexion (Kontos et al., 2026)
@@ -32,6 +32,12 @@ export default defineConfig({
             handler: 'NetworkFirst',
             options: { cacheName: 'api', networkTimeoutSeconds: 4,
                        expiration: { maxEntries: 300, maxAgeSeconds: 7 * 24 * 3600 } },
+          },
+          {
+            // Images des produits et des boutiques : servies depuis le cache une fois vues
+            urlPattern: ({ url }) => url.pathname.startsWith('/media/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'images', expiration: { maxEntries: 300, maxAgeSeconds: 30 * 24 * 3600 } },
           },
           {
             urlPattern: /^https:\/\/[abc]\.tile\.openstreetmap\.org\//,
@@ -43,6 +49,7 @@ export default defineConfig({
     }),
   ],
   server: {
-    proxy: { '/api': 'http://127.0.0.1:8000', '/admin': 'http://127.0.0.1:8000', '/static': 'http://127.0.0.1:8000' },
+    proxy: { '/api': 'http://127.0.0.1:8000', '/admin': 'http://127.0.0.1:8000', '/static': 'http://127.0.0.1:8000',
+             '/media': 'http://127.0.0.1:8000' },
   },
 })

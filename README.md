@@ -19,7 +19,7 @@ app-django/
 │   ├── catalogue/      catégories, produits, synonymes locaux, quartiers, points de vente
 │   ├── releves/        relevés de prix datés, confirmations, alertes, notifications, import CSV
 │   ├── moteur/         recherche tolérante, score, panier optimal (PuLP), équité — sans dépendance à Django
-│   └── tests/          36 tests (pytest)
+│   └── tests/          43 tests (pytest)
 ├── frontend/           React 19 + Vite, application web progressive (hors connexion)
 └── data/modele_releves.csv   modèle du fichier de relevés terrain
 ```
@@ -72,10 +72,23 @@ python manage.py importer_releves releves.csv --partiel   # importe les lignes v
 - Colonnes facultatives `lat`, `lon` : position GPS du point de vente (sinon, centre du quartier).
 - Relancer l'import ne crée pas de doublons.
 
+### Images (produits et points de vente)
+
+- **Tableau de bord** (`/admin/`) : image de chaque produit, photo de chaque point de vente, avec aperçu ;
+  rubrique « Images proposées » pour accepter ou refuser les photos envoyées par les commerçants
+  (action « Accepter : devient l'image du produit »).
+- **Espace commerçant** : photo de sa boutique (publiée tout de suite) et propositions de photos de
+  produits (publiées après validation).
+- Chaque image est contrôlée (JPEG, PNG ou WebP, 5 Mo au plus), redressée, réduite à 800 px et
+  recompressée en WebP (quelques dizaines de Ko) : adapté aux téléphones et aux petits forfaits.
+- Les fichiers sont rangés dans `backend/media/` (variable `DJANGO_MEDIA_ROOT`) et MySQL garde leur
+  chemin. C'est la pratique recommandée avec Django : la base reste légère et rapide à sauvegarder,
+  et le serveur web (nginx) sert les images directement. En production, sauvegarder aussi ce dossier.
+
 ### Tests
 
 ```bash
-python -m pytest            # 36 tests ; sur MySQL si .env est configuré, sinon SQLite
+python -m pytest            # 43 tests ; sur MySQL si .env est configuré, sinon SQLite
 ```
 
 ## 2. Front-end

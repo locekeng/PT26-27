@@ -4,7 +4,7 @@ import { api, fcfa } from '../api'
 import CarteProduit, { SqueletteProduits } from '../composants/CarteProduit'
 import TitreSection from '../composants/TitreSection'
 import { useApp } from '../contexte'
-import { iconeProduit } from '../icones'
+import Visuel from '../composants/Visuel'
 
 export default function Recherche() {
   const [params] = useSearchParams()
@@ -44,7 +44,7 @@ export default function Recherche() {
         <div className="liste-offres cascade" style={{ gap: 18 }}>
           {res.d.map((r) => (
             <div key={r.produit_id} className="panneau resultat-produit">
-              <div className="ico-resultat">{iconeProduit(r.produit)}</div>
+              <div className="ico-resultat"><Visuel nom={r.produit} image={r.image} /></div>
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                   <Link to={`/produits/${r.produit_id}`}><h3 style={{ margin: 0 }}>{r.produit}</h3></Link>

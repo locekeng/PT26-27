@@ -38,10 +38,11 @@ async function rafraichir() {
 export async function api(chemin, { methode = 'GET', corps, params, reessai = true } = {}) {
   const url = new URL(BASE + chemin, window.location.origin)
   Object.entries(params || {}).forEach(([k, v]) => v !== undefined && v !== null && v !== '' && url.searchParams.set(k, v))
-  const entetes = { 'Content-Type': 'application/json' }
+  const formulaire = corps instanceof FormData          // envoi de fichiers (images)
+  const entetes = formulaire ? {} : { 'Content-Type': 'application/json' }
   const j = jetons.lire()
   if (j?.access) entetes.Authorization = `Bearer ${j.access}`
-  const r = await fetch(url, { method: methode, headers: entetes, body: corps ? JSON.stringify(corps) : undefined })
+  const r = await fetch(url, { method: methode, headers: entetes, body: corps ? (formulaire ? corps : JSON.stringify(corps)) : undefined })
   if (r.status === 401 && reessai && j?.refresh && (await rafraichir())) {
     return api(chemin, { methode, corps, params, reessai: false })
   }
