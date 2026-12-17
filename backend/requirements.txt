@@ -1,0 +1,12 @@
+Django>=5.2,<6
+djangorestframework>=3.15
+djangorestframework-simplejwt>=5.3
+drf-spectacular>=0.27
+django-cors-headers>=4.4
+python-dotenv>=1.0
+mysqlclient>=2.2          # pilote MySQL (sous Windows : wheel fourni ; sous Linux : libmysqlclient-dev)
+pulp>=2.8,<3              # PuLP 3+ a changé son API ; la 2.x inclut le solveur CBC
+rapidfuzz>=3.6
+pytest>=8.0
+pytest-django>=4.8
+Pillow>=10               # images des produits et des points de vente

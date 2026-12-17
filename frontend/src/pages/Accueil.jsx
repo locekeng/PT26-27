@@ -1,0 +1,91 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { api, fcfa } from '../api'
+import Carrousel from '../composants/Carrousel'
+import CarteProduit, { SqueletteProduits } from '../composants/CarteProduit'
+import Revele from '../composants/Revele'
+import Visuel from '../composants/Visuel'
+import TitreSection from '../composants/TitreSection'
+import { useApp } from '../contexte'
+import { iconeCategorie, ICONES_PV } from '../icones'
+
+const TYPES_PV = [
+  ['marche', 'Marchés', 'Étals et vendeuses : souvent les prix les plus bas sur le frais', 'v1'],
+  ['boutique', 'Boutiques de quartier', 'Tout près de chez vous, ouvertes tard', 'v2'],
+  ['supermarche', 'Supermarchés', 'Large choix, prix affichés', 'v3'],
+  ['grossiste', 'Grossistes et dépôts', 'Pour les achats en gros : sacs, cartons', 'v4'],
+]
+
+export default function Accueil() {
+  const { categories } = useApp()
+  const [affaires, setAffaires] = useState(null)
+  const [pvs, setPvs] = useState([])
+
+  useEffect(() => {
+    api('/bonnes-affaires/', { params: { limite: 22 } }).then(setAffaires).catch(() => setAffaires([]))
+    api('/points-vente/').then(setPvs).catch(() => {})
+  }, [])
+  const essentiels = affaires ? affaires.slice(10) : null
+
+  return (
+    <>
+      <Carrousel />
+
+      <Revele className="section">
+        <TitreSection avant="Les meilleures affaires" accent="du moment" lien="/recherche" />
+        {affaires === null ? <SqueletteProduits /> : affaires.length === 0 ? (
+          <div className="vide"><span className="grand">🧺</span>Aucun prix enregistré pour l'instant.</div>
+        ) : (
+          <div className="grille-produits cascade">{affaires.slice(0, 10).map((a) => <CarteProduit key={a.produit_id} a={a} />)}</div>
+        )}
+      </Revele>
+
+      <Revele className="section">
+        <TitreSection avant="Acheter par" accent="catégorie" lien="/recherche" />
+        <div className="rangee-cercles">
+          {categories.map((c) => (
+            <Link key={c.id} to={`/recherche?categorie=${c.id}`} className="cercle">
+              <div className="disque">{iconeCategorie(c.nom)}</div><span>{c.nom}</span>
+            </Link>
+          ))}
+        </div>
+      </Revele>
+
+      <Revele className="section">
+        <TitreSection avant="Où acheter" accent="à Bertoua" lien="/recherche" />
+        <div className="grille-vendeurs">
+          {TYPES_PV.map(([type, titre, texte, v]) => {
+            const n = pvs.filter((p) => p.type === type).length
+            return (
+              <Link key={type} to="/recherche" className={`carte-vendeur ${v}`}>
+                <div className="disque-deco" />
+                <div>
+                  <span className="etiquette">{titre}</span>
+                  <div className="logo-carre">{ICONES_PV[type]}</div>
+                  <strong>{n} POINT{n > 1 ? 'S' : ''} DE VENTE</strong>
+                  <p>{texte}</p>
+                </div>
+                <div className="grand-icone">{ICONES_PV[type]}</div>
+              </Link>
+            )
+          })}
+        </div>
+      </Revele>
+
+      {essentiels?.length > 0 && (
+        <Revele className="section">
+          <TitreSection avant="Essentiels" accent="du quotidien" lien="/recherche" />
+          <div className="grille-mini cascade">
+            {essentiels.map((a) => (
+              <Link key={a.produit_id} to={`/produits/${a.produit_id}`} className="carte-mini">
+                <div className="visuel-mini"><Visuel nom={a.produit} image={a.image} /></div>
+                <span>{a.produit}</span>
+                <b>{a.remise_pct > 0 ? `JUSQU'À -${a.remise_pct} %` : `DÈS ${fcfa(a.meilleur_prix)}`}</b>
+              </Link>
+            ))}
+          </div>
+        </Revele>
+      )}
+    </>
+  )
+}
