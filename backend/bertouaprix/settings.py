@@ -34,6 +34,8 @@ INSTALLED_APPS = [
     "catalogue",
     "releves",
     "moteur",
+    "locations",
+    "lieux",
 ]
 
 MIDDLEWARE = [

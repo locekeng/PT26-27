@@ -15,5 +15,5 @@ class Command(BaseCommand):
         if Produit.objects.exists():
             raise CommandError("La base contient déjà des produits : la démonstration exige une base vide.")
         n = charger_demo(n_jours_historique=jours, graine=graine)
-        self.stdout.write(self.style.SUCCESS(f"Démonstration chargée : {n} relevés de prix (données FICTIVES)."))
+        self.stdout.write(self.style.SUCCESS(f"Démonstration chargée : {n} relevés de prix, annonces de location et coins sympas (données FICTIVES)."))
         self.stdout.write(f"Comptes : admin, enqueteur1, client1, commercant1… mot de passe « {MOT_DE_PASSE_DEMO} »")

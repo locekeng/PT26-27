@@ -19,7 +19,7 @@ app-django/
 │   ├── catalogue/      catégories, produits, synonymes locaux, quartiers, points de vente
 │   ├── releves/        relevés de prix datés, confirmations, alertes, notifications, import CSV
 │   ├── moteur/         recherche tolérante, score, panier optimal (PuLP), équité — sans dépendance à Django
-│   └── tests/          43 tests (pytest)
+│   └── tests/          51 tests (pytest)
 ├── frontend/           React 19 + Vite, application web progressive (hors connexion)
 └── data/modele_releves.csv   modèle du fichier de relevés terrain
 ```
@@ -44,6 +44,13 @@ cp .env.exemple .env                                    # puis renseigner MYSQL_
 python manage.py migrate
 python manage.py charger_demo                           # jeu de démonstration FICTIF
 python manage.py runserver
+```
+
+Base déjà remplie avant l'arrivée des univers Locations et Coins sympas ? Après `migrate`, ajoutez seulement
+leurs données fictives (les prix ne sont pas touchés) :
+
+```bash
+python manage.py charger_demo_univers
 ```
 
 - API : http://127.0.0.1:8000/api/ — documentation interactive : http://127.0.0.1:8000/api/docs/
@@ -88,7 +95,7 @@ python manage.py importer_releves releves.csv --partiel   # importe les lignes v
 ### Tests
 
 ```bash
-python -m pytest            # 43 tests ; sur MySQL si .env est configuré, sinon SQLite
+python -m pytest            # 51 tests ; sur MySQL si .env est configuré, sinon SQLite
 ```
 
 ## 2. Front-end
@@ -110,6 +117,18 @@ notifications, connexion et inscription, espace commerçant (points de vente, pu
 Thème bleu (#008ECC) et blanc repris de la maquette Figma fournie, animations légères (apparition au défilement, survol des cartes,
 carrousel, tracé de la courbe), désactivées si le téléphone demande de réduire les animations.
 
+### Trois univers
+
+| Univers | Adresse | Palette | Particularités |
+| --- | --- | --- | --- |
+| Alimentation | `/` | bleu #008ECC (maquette) | comparaison des prix, panier optimal, alertes |
+| Locations | `/locations` | terre cuite #B4572F sur sable | maisons, studios, locaux, véhicules, matériel ; écart au loyer médian du quartier |
+| Coins sympas | `/coins-sympas` | émeraude #12876A | restaurants, maquis, parcs, sport ; notes en étoiles et avis |
+
+Les couleurs passent de l'une à l'autre en fondu quand on change d'univers. Les listes déroulantes (quartier, filtres,
+formulaires) sont dessinées pour l'application : recherche intégrée au-delà de 7 choix, navigation au clavier.
+Les icônes sont des tracés au trait faits pour l'application, sans emoji.
+
 ## 3. Principaux points d'accès de l'API
 
 | Méthode | Chemin | Rôle |
@@ -123,6 +142,11 @@ carrousel, tracé de la courbe), désactivées si le téléphone demande de réd
 | CRUD | `/api/alertes/`, `/api/notifications/` | alertes de prix dans l'application |
 | CRUD | `/api/points-vente/`, `/api/produits/`, `/api/quartiers/`… | catalogue |
 | GET | `/api/statistiques/equite/` | exposition des petits vendeurs (admin) |
+| CRUD | `/api/locations/annonces/?type_bien=&quartier=&loyer_max=&tri=` | annonces de location (publiées après validation) |
+| GET | `/api/locations/annonces/reperes/` | loyer médian par type de bien, quartier et durée |
+| POST | `/api/locations/annonces/{id}/photos/` | ajouter une photo (8 au plus) |
+| CRUD | `/api/lieux/?type=restaurant,maquis&note_min=&equipement=` | coins sympas (restaurants, parcs, sport…) |
+| POST | `/api/lieux/{id}/avis/` | noter un lieu (une note par personne, modifiable) |
 
 ## 4. Choix à signaler dans le rapport
 

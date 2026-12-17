@@ -3,7 +3,9 @@ import { useEffect } from 'react'
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
 import { fcfa } from '../api'
 
-const CENTRE = [4.5785, 13.6846]   // Bertoua
+export const CENTRE = [4.5785, 13.6846]   // Bertoua
+// Leaflet dessine en SVG avec des couleurs fixes : on lit celles de l'univers courant.
+export const couleur = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || '#008ECC'
 
 function Cadrer({ points }) {
   const map = useMap()
@@ -24,7 +26,7 @@ export default function CarteOffres({ offres, position, choisie, onChoisir }) {
         {offres.map((o, k) => (
           <CircleMarker key={o.releve_id} center={[o.lat, o.lon]} radius={o.releve_id === choisie ? 12 : k === 0 ? 10 : 7}
             eventHandlers={{ click: () => onChoisir?.(o.releve_id) }}
-            pathOptions={{ color: '#005a82', weight: 2, fillColor: k === 0 ? '#008ECC' : '#9ED6EE', fillOpacity: .9 }}>
+            pathOptions={{ color: couleur('--p-800'), weight: 2, fillColor: k === 0 ? couleur('--p-600') : couleur('--p-300'), fillOpacity: .9 }}>
             <Popup><b>{o.point_vente}</b><br />{fcfa(o.prix_unitaire)} · {o.quartier}</Popup>
           </CircleMarker>
         ))}

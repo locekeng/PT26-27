@@ -3,7 +3,12 @@ import { Link } from 'react-router-dom'
 import { api, fcfa } from '../api'
 import { useApp } from '../contexte'
 import DepotImage from '../composants/DepotImage'
-import { ICONES_PV } from '../icones'
+import { ICONES_PV, iconeProduit } from '../icones'
+import { Interrupteur, ListeDeroulante } from '../composants/Controles'
+import Icone from '../composants/Icones'
+import Vide from '../composants/Vide'
+
+const TYPES = [['boutique', 'Boutique'], ['marche', 'Étal de marché'], ['supermarche', 'Supermarché'], ['grossiste', 'Grossiste']]
 
 const STATUTS = { en_attente: 'en attente', acceptee: 'publiée', refusee: 'refusée' }
 
@@ -32,8 +37,9 @@ export default function EspaceCommercant() {
   }, [utilisateur])
 
   if (!utilisateur || !['commercant', 'admin', 'enqueteur'].includes(utilisateur.role)) return (
-    <div className="vide"><span className="grand">🏪</span>Espace réservé aux commerçants.<br /><br />
-      <Link className="bouton" to={utilisateur ? '/' : '/inscription'}>{utilisateur ? 'Retour à l\u2019accueil' : 'Créer un compte commerçant'}</Link></div>
+    <Vide icone="boutique" titre="Espace réservé aux commerçants">
+      Publiez vos prix et faites connaître votre boutique aux habitants de Bertoua.<br /><br />
+      <Link className="bouton" to={utilisateur ? '/' : '/inscription'}>{utilisateur ? 'Retour à l\u2019accueil' : 'Créer un compte commerçant'}</Link></Vide>
   )
 
   const ajouterPv = async (e) => {
@@ -83,22 +89,25 @@ export default function EspaceCommercant() {
       {erreur && <div className="erreur">{erreur}</div>}
       <div className="deux-colonnes" style={{ alignItems: 'start' }}>
         <form className="panneau" onSubmit={publier}>
-          <h3 style={{ marginTop: 0 }}>💰 Publier un prix</h3>
-          <div className="champ"><label>Point de vente</label>
-            <select required value={prix.point_vente} onChange={(e) => setPrix({ ...prix, point_vente: e.target.value })}>
-              <option value="">—</option>{pvs.map((p) => <option key={p.id} value={p.id}>{p.nom}{!p.valide && ' (en attente)'}</option>)}
-            </select></div>
-          <div className="champ"><label>Produit</label>
-            <select required value={prix.produit} onChange={(e) => setPrix({ ...prix, produit: e.target.value })}>
-              <option value="">—</option>{produits.map((p) => <option key={p.id} value={p.id}>{p.nom}</option>)}
-            </select></div>
+          <h3 className="titre-panneau"><Icone nom="etiquette" taille={20} />Publier un prix</h3>
+          <div className="champ">
+            <ListeDeroulante libelle="Point de vente" icone="boutique" requis placeholder="Choisir le point de vente"
+                             valeur={prix.point_vente} onChange={(v) => setPrix({ ...prix, point_vente: v })}
+                             options={pvs.map((p) => ({ valeur: p.id, libelle: p.nom, icone: ICONES_PV[p.type],
+                                                        aide: p.valide ? p.quartier_nom : `${p.quartier_nom} · en attente de validation` }))} /></div>
+          <div className="champ">
+            <ListeDeroulante libelle="Produit" requis placeholder="Choisir le produit" valeur={prix.produit}
+                             onChange={(v) => setPrix({ ...prix, produit: v })}
+                             options={produits.map((p) => ({ valeur: p.id, libelle: p.nom, icone: iconeProduit(p.nom) }))} /></div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div className="champ"><label>Prix (FCFA)</label><input required type="number" min="1" value={prix.prix} onChange={(e) => setPrix({ ...prix, prix: e.target.value })} /></div>
             <div className="champ"><label>Quantité</label><input required type="number" min="0.001" step="any" value={prix.quantite} onChange={(e) => setPrix({ ...prix, quantite: e.target.value })} /></div>
           </div>
-          <label style={{ display: 'flex', gap: 8, marginBottom: 14, fontSize: 14 }}>
-            <input type="checkbox" checked={prix.disponible} onChange={(e) => setPrix({ ...prix, disponible: e.target.checked })} /> En stock
-          </label>
+          <div style={{ marginBottom: 16 }}>
+            <Interrupteur coche={prix.disponible} onChange={(disponible) => setPrix({ ...prix, disponible })}>
+              {prix.disponible ? 'En stock' : 'En rupture'}
+            </Interrupteur>
+          </div>
           <button className="bouton" disabled={!pvs.length}>Publier</button>
         </form>
         <div>
@@ -107,7 +116,7 @@ export default function EspaceCommercant() {
             {pvs.length === 0 ? <p className="lieu">Aucun pour l'instant : ajoutez-en un ci-dessous.</p> : pvs.map((p) => (
               <div key={p.id} style={{ marginBottom: 14 }}>
                 <div className="offre" style={{ gridTemplateColumns: '44px 1fr auto', marginBottom: 8, cursor: 'default' }}>
-                  <div style={{ fontSize: 24 }}>{p.photo ? <img className="photo-pv" style={{ width: 40, height: 40 }} src={p.photo} alt="" /> : ICONES_PV[p.type]}</div>
+                  <div className="vignette-pv">{p.photo ? <img className="photo-pv" style={{ width: 40, height: 40 }} src={p.photo} alt="" /> : <Icone nom={ICONES_PV[p.type]} taille={22} />}</div>
                   <div><b>{p.nom}</b><div className="meta">{p.quartier_nom}</div></div>
                   <span className={`etiquette-tag ${p.valide ? '' : 'petit'}`}>{p.valide ? 'visible' : 'en attente'}</span>
                 </div>
@@ -118,22 +127,24 @@ export default function EspaceCommercant() {
             ))}
             <form onSubmit={ajouterPv} style={{ marginTop: 14 }}>
               <div className="champ"><label>Nom du point de vente</label><input required value={nv.nom} onChange={(e) => setNv({ ...nv, nom: e.target.value })} /></div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <div className="champ"><label>Type</label><select value={nv.type} onChange={(e) => setNv({ ...nv, type: e.target.value })}>
-                  <option value="boutique">Boutique</option><option value="marche">Étal de marché</option><option value="supermarche">Supermarché</option><option value="grossiste">Grossiste</option></select></div>
-                <div className="champ"><label>Quartier</label><select required value={nv.quartier} onChange={(e) => setNv({ ...nv, quartier: e.target.value })}>
-                  <option value="">—</option>{quartiers.map((q) => <option key={q.id} value={q.id}>{q.nom}</option>)}</select></div>
+              <div className="grille-champs">
+                <ListeDeroulante libelle="Type" valeur={nv.type} onChange={(type) => setNv({ ...nv, type })}
+                                 options={TYPES.map(([v, l]) => ({ valeur: v, libelle: l, icone: ICONES_PV[v] }))} />
+                <ListeDeroulante libelle="Quartier" icone="repere" requis placeholder="Choisir" valeur={nv.quartier}
+                                 onChange={(quartier) => setNv({ ...nv, quartier })}
+                                 options={quartiers.map((q) => ({ valeur: q.id, libelle: q.nom }))} />
               </div>
-              <button className="bouton secondaire">+ Ajouter</button>
+              <button className="bouton secondaire"><Icone nom="plus" taille={16} />Ajouter le point de vente</button>
             </form>
           </div>
           <form className="panneau" style={{ marginBottom: 18 }} onSubmit={proposer}>
-            <h3 style={{ marginTop: 0 }}>📷 Photo d'un produit</h3>
+            <h3 className="titre-panneau"><Icone nom="appareil" taille={20} />Photo d'un produit</h3>
             <p className="lieu">Proposez une photo pour un produit du catalogue. Elle apparaîtra après validation par l'équipe.</p>
-            <div className="champ"><label>Produit</label>
-              <select required value={proposition.produit} onChange={(e) => setProposition({ ...proposition, produit: e.target.value })}>
-                <option value="">—</option>{produits.map((p) => <option key={p.id} value={p.id}>{p.nom}{p.image ? ' (a déjà une photo)' : ''}</option>)}
-              </select></div>
+            <div className="champ">
+              <ListeDeroulante libelle="Produit" requis placeholder="Choisir le produit" valeur={proposition.produit}
+                               onChange={(v) => setProposition({ ...proposition, produit: v })}
+                               options={produits.map((p) => ({ valeur: p.id, libelle: p.nom, icone: iconeProduit(p.nom),
+                                                               aide: p.image ? 'a déjà une photo' : undefined }))} /></div>
             <DepotImage valeur={proposition.image} onChange={(f) => setProposition({ ...proposition, image: f })} />
             <button className="bouton" style={{ marginTop: 12 }} disabled={!proposition.image || !proposition.produit || envoi}>{envoi ? 'Envoi…' : 'Envoyer la photo'}</button>
             {propositions.length > 0 && (

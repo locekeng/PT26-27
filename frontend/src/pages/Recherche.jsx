@@ -4,6 +4,8 @@ import { api, fcfa } from '../api'
 import CarteProduit, { SqueletteProduits } from '../composants/CarteProduit'
 import TitreSection from '../composants/TitreSection'
 import { useApp } from '../contexte'
+import Icone from '../composants/Icones'
+import Vide from '../composants/Vide'
 import Visuel from '../composants/Visuel'
 
 export default function Recherche() {
@@ -39,7 +41,7 @@ export default function Recherche() {
       {!quartierId && <p className="info">Astuce : choisissez votre quartier en haut de la page pour tenir compte du trajet.</p>}
       {erreur && <div className="erreur">{erreur}</div>}
       {!res ? <SqueletteProduits n={3} /> : res.d.length === 0 ? (
-        <div className="vide"><span className="grand">🤔</span>Aucun produit ne correspond. Essayez un autre mot (ex. « riz », « huile », « bobolo »).</div>
+        <Vide icone="loupe" titre="Aucun produit ne correspond">Essayez un autre mot, par exemple « riz », « huile » ou « bobolo ».</Vide>
       ) : (
         <div className="liste-offres cascade" style={{ gap: 18 }}>
           {res.d.map((r) => (
@@ -49,7 +51,7 @@ export default function Recherche() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                   <Link to={`/produits/${r.produit_id}`}><h3 style={{ margin: 0 }}>{r.produit}</h3></Link>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <button className="bouton secondaire" onClick={() => ajouterAuPanier(r.produit_id, r.produit)}>+ Panier</button>
+                    <button className="bouton secondaire" onClick={() => ajouterAuPanier(r.produit_id, r.produit)}><Icone nom="plus" taille={15} />Panier</button>
                     <Link className="bouton" to={`/produits/${r.produit_id}`}>Voir les {r.offres.length >= 3 ? 'offres' : 'détails'}</Link>
                   </div>
                 </div>
@@ -61,7 +63,7 @@ export default function Recherche() {
                         <div>
                           <b>{fcfa(o.prix_unitaire)}</b>
                           <div className="meta">{o.point_vente} · {o.quartier}</div>
-                          {o.distance_km !== null && <div className="meta">🛵 {o.distance_km} km · coût rendu {fcfa(o.cout_rendu)}</div>}
+                          {o.distance_km !== null && <div className="meta"><Icone nom="repere" taille={13} /> {o.distance_km} km · coût rendu {fcfa(o.cout_rendu)}</div>}
                         </div>
                       </div>
                     ))}

@@ -13,6 +13,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from catalogue.models import Categorie, PointVente, Produit, Quartier, Synonyme
+from commun.demo_univers import charger_univers
 from comptes.models import Utilisateur
 from moteur.search import normaliser
 
@@ -149,4 +150,5 @@ def charger_demo(n_jours_historique: int = 60, graine: int = 42, aujourd_hui=Non
                 Confirmation.objects.bulk_create(
                     [Confirmation(releve=r, utilisateur=u)
                      for u in rng.sample(consommateurs, rng.randint(0, 4)) if u != contrib])
+    charger_univers(rng, aujourd_hui)
     return n

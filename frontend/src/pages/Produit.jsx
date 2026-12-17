@@ -6,6 +6,9 @@ import Revele from '../composants/Revele'
 import TitreSection from '../composants/TitreSection'
 import { useApp } from '../contexte'
 import Visuel from '../composants/Visuel'
+import Vide from '../composants/Vide'
+import Icone from '../composants/Icones'
+import { Segment } from '../composants/Controles'
 
 const CarteOffres = lazy(() => import('../composants/CarteOffres'))
 const PROFILS = {
@@ -41,7 +44,7 @@ export default function Produit() {
     req.then(setOffres).catch(() => setOffres([]))
   }, [id, quartierId, quantite, profil, produit])
 
-  if (produit === false) return <div className="vide"><span className="grand">🧭</span>Produit introuvable.</div>
+  if (produit === false) return <Vide icone="boussole" titre="Produit introuvable">Il a peut-être été retiré du catalogue. <Link to="/recherche" style={{ color: 'var(--p-700)' }}>Voir toutes les offres</Link></Vide>
   if (!produit) return <div className="squelette" style={{ height: 220, marginTop: 26 }} />
   const q = quartiers.find((x) => x.id === Number(quartierId))
   const position = q ? [q.lat, q.lon] : null
@@ -77,37 +80,37 @@ export default function Produit() {
           </div>
           <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap', alignItems: 'center' }}>
             <div className="quantite" style={{ width: 130 }}>
-              <button onClick={() => setQuantite((x) => Math.max(1, x - 1))}>−</button>
+              <button onClick={() => setQuantite((x) => Math.max(1, x - 1))} aria-label="Moins"><Icone nom="moins" taille={16} /></button>
               <input value={quantite} onChange={(e) => setQuantite(Math.max(1, Number(e.target.value) || 1))} aria-label="Quantité" />
-              <button onClick={() => setQuantite((x) => x + 1)}>+</button>
+              <button onClick={() => setQuantite((x) => x + 1)} aria-label="Plus"><Icone nom="plus" taille={16} /></button>
             </div>
-            <button className="bouton" onClick={() => ajouterAuPanier(produit.id, produit.nom, quantite)}>🛒 Ajouter au panier</button>
+            <button className="bouton" onClick={() => ajouterAuPanier(produit.id, produit.nom, quantite)}><Icone nom="chariot" taille={18} />Ajouter au panier</button>
           </div>
         </div>
       </div>
 
       <Revele className="section">
         <TitreSection avant="Où l'acheter" accent={q ? `depuis ${q.nom}` : 'à Bertoua'} />
-        <div className="pastilles" style={{ paddingTop: 0 }}>
-          {Object.entries(PROFILS).map(([k, p]) => (
-            <button key={k} className={`pastille ${profil === k ? 'active' : ''}`} onClick={() => setProfil(k)}>{p.nom}</button>
-          ))}
+        <div className="choix-profil">
+          <Segment valeur={profil} onChange={setProfil}
+                   options={[{ valeur: 'equilibre', libelle: 'Équilibré', icone: 'calcul' }, { valeur: 'prix', libelle: 'Le moins cher', icone: 'etiquette' },
+                             { valeur: 'proche', libelle: 'Le plus proche', icone: 'repere' }]} />
         </div>
         {!q && <p className="info">Choisissez votre quartier en haut de la page : le classement tiendra compte de la distance et du prix du moto-taxi.</p>}
         <div className="deux-colonnes">
           <div className="liste-offres cascade" key={profil + quartierId}>
             {offres === null ? [0, 1, 2].map((k) => <div key={k} className="squelette" style={{ height: 64 }} />) :
-             offres.length === 0 ? <div className="vide">Aucune offre disponible.</div> :
+             offres.length === 0 ? <Vide icone="etiquette" titre="Aucune offre disponible">Aucun prix relevé récemment pour ce produit.</Vide> :
              offres.map((o, k) => (
                <div key={o.releve_id} className={`offre ${choisie === o.releve_id ? 'choisie' : ''}`} onClick={() => setChoisie(o.releve_id)}>
                  <div className="rang">{k + 1}</div>
                  <div>
                    {o.photo_pv && <img className="photo-pv" src={o.photo_pv} alt="" loading="lazy" />}
                    <b>{o.point_vente}</b> <span className={`etiquette-tag ${o.taille === 'petit' ? 'petit' : ''}`}>{o.taille === 'petit' ? 'petit vendeur' : o.type}</span>
-                   <div className="meta">📍 {o.quartier}{o.distance_km !== null && ` · ${o.distance_km} km · trajet ${fcfa(o.cout_transport)}`}</div>
+                   <div className="meta"><Icone nom="repere" taille={13} /> {o.quartier}{o.distance_km !== null && ` · ${o.distance_km} km · trajet ${fcfa(o.cout_transport)}`}</div>
                    <div className="meta">
                      {SOURCES[o.source]} du {new Date(o.date_releve).toLocaleDateString('fr-FR')} · {o.confirmations} confirmation{o.confirmations > 1 ? 's' : ''}
-                     {utilisateur && <> · <a style={{ color: 'var(--bleu-700)', cursor: 'pointer' }} onClick={(e) => { e.stopPropagation(); confirmer(o) }}>confirmer ce prix</a></>}
+                     {utilisateur && <> · <a style={{ color: 'var(--p-700)', cursor: 'pointer' }} onClick={(e) => { e.stopPropagation(); confirmer(o) }}>confirmer ce prix</a></>}
                    </div>
                  </div>
                  <div className="droite">
@@ -129,7 +132,7 @@ export default function Produit() {
         <div className="deux-colonnes">
           <div className="panneau"><Courbe serie={histo?.serie} repere={histo?.prix_repere} /></div>
           <div className="panneau">
-            <h3 style={{ marginTop: 0 }}>🔔 Être prévenu d'une baisse</h3>
+            <h3 className="titre-panneau"><Icone nom="cloche" taille={20} />Être prévenu d'une baisse</h3>
             <p className="lieu">Vous recevrez une notification dans l'application dès qu'un prix passe sous votre seuil.</p>
             {utilisateur ? (
               <form onSubmit={creerAlerte}>

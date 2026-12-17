@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useApp } from '../contexte'
+import { ListeDeroulante, Segment } from '../composants/Controles'
 
 export default function Inscription() {
   const { connexion, quartiers, notifier } = useApp()
@@ -22,18 +23,21 @@ export default function Inscription() {
     <form className="panneau formulaire-centre cascade" onSubmit={envoyer}>
       <h1 style={{ marginTop: 0 }}>Créer un compte</h1>
       {erreur && <div className="erreur">{erreur}</div>}
-      <div className="pastilles" style={{ paddingTop: 0 }}>
-        {[['consommateur', '🛍️ Je fais mes courses'], ['commercant', '🏪 Je suis commerçant']].map(([r, t]) => (
-          <button type="button" key={r} className={`pastille ${f.role === r ? 'active' : ''}`} onClick={() => setF({ ...f, role: r })}>{t}</button>
-        ))}
+      <div className="champ">
+        <Segment libelle="Vous êtes" valeur={f.role} onChange={(role) => setF({ ...f, role })}
+                 options={[{ valeur: 'consommateur', libelle: 'Particulier', icone: 'utilisateur' },
+                           { valeur: 'commercant', libelle: 'Commerçant', icone: 'boutique' }]} />
       </div>
       <div className="champ"><label>Identifiant</label><input required autoComplete="username" value={f.username} onChange={maj('username')} /></div>
       <div className="champ"><label>Mot de passe (8 caractères minimum)</label><input required type="password" minLength={8} autoComplete="new-password" value={f.password} onChange={maj('password')} /></div>
-      <div className="champ"><label>Quartier</label>
-        <select value={f.quartier} onChange={maj('quartier')}><option value="">—</option>{quartiers.map((q) => <option key={q.id} value={q.id}>{q.nom}</option>)}</select></div>
+      <div className="champ">
+        <ListeDeroulante libelle="Quartier" icone="repere" placeholder="Choisir votre quartier" valeur={f.quartier}
+                         onChange={(quartier) => setF({ ...f, quartier })}
+                         options={quartiers.map((q) => ({ valeur: q.id, libelle: q.nom }))} />
+      </div>
       <div className="champ"><label>Téléphone (facultatif)</label><input value={f.telephone} onChange={maj('telephone')} /></div>
       <button className="bouton" style={{ width: '100%' }}>Créer mon compte</button>
-      <p className="lieu" style={{ textAlign: 'center' }}>Déjà inscrit ? <Link to="/connexion" style={{ color: 'var(--bleu-700)' }}>Se connecter</Link></p>
+      <p className="lieu" style={{ textAlign: 'center' }}>Déjà inscrit ? <Link to="/connexion" style={{ color: 'var(--p-700)' }}>Se connecter</Link></p>
     </form>
   )
 }

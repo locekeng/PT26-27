@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { api, fcfa } from '../api'
 import { useApp } from '../contexte'
 import { iconeProduit } from '../icones'
+import Icone from '../composants/Icones'
+import Vide from '../composants/Vide'
 
 function Scenario({ titre, s, meilleur, explication }) {
   if (!s) return (
@@ -49,24 +51,24 @@ export default function Panier() {
       <h1 className="page-titre">Mon panier</h1>
       <p className="sous-titre">Ajoutez vos produits : BertouaPrix calcule où les acheter pour payer le moins, trajets en moto-taxi compris.</p>
       {panier.length === 0 ? (
-        <div className="vide"><span className="grand">🛒</span>Votre panier est vide.<br /><br /><Link className="bouton" to="/">Parcourir les produits</Link></div>
+        <Vide icone="chariot" titre="Votre panier est vide">Ajoutez quelques produits, puis comparez les scénarios d'achat.<br /><br /><Link className="bouton" to="/">Parcourir les produits</Link></Vide>
       ) : (
         <div className="deux-colonnes" style={{ alignItems: 'start' }}>
           <div className="panneau">
             {panier.map((l) => (
               <div key={l.produit_id} className="ligne-panier">
-                <span className="ico">{iconeProduit(l.produit)}</span>
+                <span className="ico"><Icone nom={iconeProduit(l.produit)} taille={22} /></span>
                 <Link to={`/produits/${l.produit_id}`}>{l.produit}</Link>
                 <div className="quantite">
-                  <button onClick={() => changer(l.produit_id, l.quantite - 1)}>−</button>
+                  <button onClick={() => changer(l.produit_id, l.quantite - 1)} aria-label="Moins"><Icone nom="moins" taille={15} /></button>
                   <input value={l.quantite} onChange={(e) => changer(l.produit_id, Number(e.target.value) || 1)} aria-label="Quantité" />
-                  <button onClick={() => changer(l.produit_id, l.quantite + 1)}>+</button>
+                  <button onClick={() => changer(l.produit_id, l.quantite + 1)} aria-label="Plus"><Icone nom="plus" taille={15} /></button>
                 </div>
-                <button className="bouton-icone" style={{ border: 0, background: 'none', cursor: 'pointer' }} onClick={() => retirer(l.produit_id)} aria-label="Retirer">✕</button>
+                <button className="bouton-rond" onClick={() => retirer(l.produit_id)} aria-label="Retirer" title="Retirer"><Icone nom="croix" taille={16} /></button>
               </div>
             ))}
             <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
-              <button className="bouton" onClick={calculer} disabled={calcul}>{calcul ? 'Calcul…' : '⚡ Calculer le meilleur panier'}</button>
+              <button className="bouton" onClick={calculer} disabled={calcul}><Icone nom="calcul" taille={18} />{calcul ? 'Calcul…' : 'Calculer le meilleur panier'}</button>
               <button className="bouton secondaire" onClick={() => { setPanier([]); setRes(null) }}>Vider</button>
             </div>
             {!quartierId && <p className="info" style={{ marginTop: 14 }}>Sans quartier choisi, chaque point de vente visité compte pour un trajet forfaitaire.</p>}
@@ -77,7 +79,7 @@ export default function Panier() {
               <>
                 {res.economie_vs_une_boutique > 0 && (
                   <div className="info" style={{ animation: 'entrer .4s ease both' }}>
-                    💡 En combinant plusieurs points de vente, vous économisez <b>{fcfa(res.economie_vs_une_boutique)}</b>.
+                    <Icone nom="ampoule" taille={18} /> En combinant plusieurs points de vente, vous économisez <b>{fcfa(res.economie_vs_une_boutique)}</b>.
                   </div>
                 )}
                 <div className="scenarios" style={{ gridTemplateColumns: '1fr' }}>
@@ -86,7 +88,7 @@ export default function Panier() {
                             explication="Tout acheter au même endroit, en un seul trajet." />
                 </div>
               </>
-            ) : <div className="vide"><span className="grand">🧮</span>Lancez le calcul pour comparer les deux scénarios.</div>}
+            ) : <Vide icone="calcul" titre="Deux scénarios à comparer">Lancez le calcul : le moins cher au total, ou tout au même endroit.</Vide>}
           </div>
         </div>
       )}

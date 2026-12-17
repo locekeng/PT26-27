@@ -17,17 +17,23 @@ export default function PiedDePage() {
             Elle fonctionne même hors connexion.</p>
         </div>
         <div>
-          <h4 className="souligne">Catégories les plus consultées</h4>
-          <ul>{categories.map((c) => <li key={c.id}><Link to={`/recherche?categorie=${c.id}`}>• {c.nom}</Link></li>)}</ul>
+          <h4 className="souligne">Explorer</h4>
+          <ul>
+            <li><Link to="/">Alimentation</Link></li>
+            {categories.slice(0, 4).map((c) => <li key={c.id} className="retrait"><Link to={`/recherche?categorie=${c.id}`}>{c.nom}</Link></li>)}
+            <li><Link to="/locations">Locations : maisons, studios, véhicules</Link></li>
+            <li><Link to="/coins-sympas">Coins sympas : restaurants, parcs, sport</Link></li>
+          </ul>
         </div>
         <div>
           <h4 className="souligne">Services</h4>
           <ul>
-            <li><Link to="/panier">• Panier optimal</Link></li>
-            <li><Link to="/alertes">• Alertes de prix</Link></li>
-            <li><Link to="/commercant">• Espace commerçant</Link></li>
-            <li><Link to="/inscription">• Créer un compte</Link></li>
-            <li><a href="/api/docs/">• Documentation de l'API</a></li>
+            <li><Link to="/panier">Panier optimal</Link></li>
+            <li><Link to="/alertes">Alertes de prix</Link></li>
+            <li><Link to="/commercant">Espace commerçant</Link></li>
+            <li><Link to="/locations/publier">Publier une annonce</Link></li>
+            <li><Link to="/inscription">Créer un compte</Link></li>
+            <li><a href="/api/docs/">Documentation de l'API</a></li>
           </ul>
         </div>
       </div>

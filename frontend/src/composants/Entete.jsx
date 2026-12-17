@@ -1,9 +1,36 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
 import { useApp } from '../contexte'
-import { iconeProduit } from '../icones'
-import { Chariot, Chevron, Cloche, Etiquette, Liste, Loupe, Menu, Repere, Utilisateur } from './Icones'
+import { iconeCategorie, iconeProduit } from '../icones'
+import { TYPES_BIEN, TYPES_LIEU, UNIVERS, universDe } from '../univers'
+import { ListeDeroulante } from './Controles'
+import Icone, { Chariot, Chevron, Cloche, Etiquette, Liste, Loupe, Menu, Utilisateur } from './Icones'
+
+/** Sélecteur des trois univers ; le curseur coloré glisse sous l'onglet actif. */
+function SelecteurUnivers({ actif }) {
+  const nav = useRef(null)
+  const [pos, setPos] = useState(null)
+  useLayoutEffect(() => {
+    const placer = () => {
+      const a = nav.current?.querySelector('a.actif')
+      if (a) setPos({ left: a.offsetLeft, width: a.offsetWidth })
+    }
+    placer()
+    window.addEventListener('resize', placer)
+    return () => window.removeEventListener('resize', placer)
+  }, [actif])
+  return (
+    <nav className="univers-nav" ref={nav} aria-label="Univers">
+      {pos && <span className="curseur" style={pos} aria-hidden />}
+      {Object.entries(UNIVERS).map(([cle, u]) => (
+        <Link key={cle} to={u.chemin} className={cle === actif ? 'actif' : ''} aria-current={cle === actif ? 'page' : undefined}>
+          <Icone nom={u.icone} taille={16} />{u.nom}
+        </Link>
+      ))}
+    </nav>
+  )
+}
 
 const sansAccents = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -28,6 +55,9 @@ export default function Entete() {
   const [nonLues, setNonLues] = useState(0)
   const enLigne = useEnLigne()
   const nav = useNavigate()
+  const { pathname } = useLocation()
+  const univers = universDe(pathname)
+  const u = UNIVERS[univers]
 
   useEffect(() => { api('/produits/').then(setProduits).catch(() => {}) }, [])
   useEffect(() => {
@@ -53,8 +83,8 @@ export default function Entete() {
   const lancer = (e) => {
     e?.preventDefault()
     setOuvert(false)
-    if (sel >= 0 && suggestions[sel]) return nav(`/produits/${suggestions[sel].id}`)
-    if (q.trim()) nav(`/recherche?q=${encodeURIComponent(q.trim())}`)
+    if (univers === 'alimentation' && sel >= 0 && suggestions[sel]) { nav(`/produits/${suggestions[sel].id}`); return }
+    if (q.trim()) nav(u.recherche(q.trim()))
   }
   const clavier = (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setSel((x) => Math.min(x + 1, suggestions.length - 1)) }
@@ -63,6 +93,15 @@ export default function Entete() {
   }
   const nbPanier = panier.reduce((s, l) => s + 1, 0)
   const catActive = params.get('categorie')
+  const typeActif = params.get('type')
+  const optionsQuartier = useMemo(() => [{ valeur: '', libelle: 'Non précisé' },
+    ...quartiers.map((x) => ({ valeur: x.id, libelle: x.nom }))], [quartiers])
+  // Les pastilles changent avec l'univers : catégories d'aliments, types de biens ou types de lieux.
+  const pastilles = univers === 'alimentation'
+    ? categories.map((c) => ({ cle: String(c.id), libelle: c.nom, icone: iconeCategorie(c.nom), lien: `/recherche?categorie=${c.id}`, actif: String(c.id) === catActive }))
+    : (univers === 'locations' ? TYPES_BIEN : TYPES_LIEU).map(([cle, libelle]) => (
+        { cle, libelle, icone: cle, lien: `${u.chemin}?type=${cle}`, actif: cle === typeActif }))
+  const aucunActif = !pastilles.some((p) => p.actif)
 
   return (
     <>
@@ -71,12 +110,10 @@ export default function Entete() {
         <div className="conteneur">
           <span>Bienvenue sur BertouaPrix !</span>
           <div className="liens">
-            <label><Repere width={15} height={15} /> Mon quartier :{' '}
-              <select value={quartierId} onChange={(e) => setQuartierId(e.target.value ? Number(e.target.value) : '')}>
-                <option value="">non précisé</option>
-                {quartiers.map((x) => <option key={x.id} value={x.id}>{x.nom}</option>)}
-              </select>
-            </label>
+            <span className="choix-quartier">Mon quartier
+              <ListeDeroulante compacte icone="repere" valeur={quartierId} options={optionsQuartier}
+                               placeholder="Non précisé" onChange={(v) => setQuartierId(v === '' ? '' : Number(v))} />
+            </span>
             <span className="sep masquer-mobile" />
             <Link className="masquer-mobile" to="/alertes"><Cloche width={15} height={15} /> Mes alertes</Link>
             <span className="sep masquer-mobile" />
@@ -90,15 +127,15 @@ export default function Entete() {
           <form className="recherche" onSubmit={lancer} role="search">
             <span className="loupe"><Loupe /></span>
             <button type="submit" className="icone-liste" aria-label="Lancer la recherche"><Liste /></button>
-            <input value={q} placeholder="Riz, huile, bobolo, maquereau…" aria-label="Rechercher un produit"
+            <input value={q} placeholder={u.invite} aria-label={`Rechercher dans ${u.nom}`}
                    onChange={(e) => { setQ(e.target.value); setOuvert(true); setSel(-1) }}
                    onFocus={() => setOuvert(true)} onBlur={() => setTimeout(() => setOuvert(false), 150)} onKeyDown={clavier} />
-            {ouvert && suggestions.length > 0 && (
+            {univers === 'alimentation' && ouvert && suggestions.length > 0 && (
               <div className="suggestions">
                 {suggestions.map((p, k) => (
                   <button type="button" key={p.id} className={k === sel ? 'actif' : ''}
                           onMouseDown={() => nav(`/produits/${p.id}`)}>
-                    <span>{iconeProduit(p.nom)}</span>{p.nom}
+                    <Icone nom={iconeProduit(p.nom)} taille={17} />{p.nom}
                   </button>
                 ))}
               </div>
@@ -121,12 +158,17 @@ export default function Entete() {
           </div>
         </div>
         <div className="conteneur">
-          <nav className="pastilles" aria-label="Catégories">
-            <Link to="/" className={`pastille ${!catActive ? 'active' : ''}`}>Tout <Chevron width={14} height={14} /></Link>
-            {categories.map((c) => (
-              <Link key={c.id} to={`/recherche?categorie=${c.id}`} className={`pastille ${String(c.id) === catActive ? 'active' : ''}`}>{c.nom} <Chevron width={14} height={14} /></Link>
-            ))}
-          </nav>
+          <div className="ligne-univers">
+            <SelecteurUnivers actif={univers} />
+            <nav className="pastilles" aria-label="Catégories" key={univers}>
+              <Link to={u.chemin} className={`pastille ${aucunActif ? 'active' : ''}`}>Tout <Chevron width={14} height={14} /></Link>
+              {pastilles.map((p) => (
+                <Link key={p.cle} to={p.lien} className={`pastille ${p.actif ? 'active' : ''}`}>
+                  <Icone nom={p.icone} taille={15} />{p.libelle}
+                </Link>
+              ))}
+            </nav>
+          </div>
         </div>
       </header>
     </>

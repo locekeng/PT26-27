@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
 import { fcfa } from '../api'
 
-const PAR = { kg: '/ kg', L: '/ L', piece: '', sac25kg: '/ sac' }
+import Icone from './Icones'
 import Visuel from './Visuel'
+
+const PAR = { kg: '/ kg', L: '/ L', piece: '', sac25kg: '/ sac' }
 
 export default function CarteProduit({ a }) {
   return (
@@ -15,7 +17,7 @@ export default function CarteProduit({ a }) {
           <span className="prix">{fcfa(a.meilleur_prix)} <small>{PAR[a.unite]}</small></span>
           {a.economie > 0 && <span className="prix-barre">{fcfa(a.prix_repere)}</span>}
         </div>
-        <div className="lieu">📍 {a.point_vente} · {a.quartier}</div>
+        <div className="lieu"><Icone nom="repere" taille={13} /> {a.point_vente} · {a.quartier}</div>
         <div className="economie">
           {a.economie > 0 ? `Économie - ${fcfa(a.economie)}` : `${a.nb_offres} offre${a.nb_offres > 1 ? 's' : ''} comparée${a.nb_offres > 1 ? 's' : ''}`}
         </div>

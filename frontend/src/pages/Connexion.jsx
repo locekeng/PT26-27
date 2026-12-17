@@ -22,7 +22,7 @@ export default function Connexion() {
       <div className="champ"><label>Identifiant</label><input required autoComplete="username" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} /></div>
       <div className="champ"><label>Mot de passe</label><input required type="password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
       <button className="bouton" style={{ width: '100%' }}>Se connecter</button>
-      <p className="lieu" style={{ textAlign: 'center' }}>Pas encore de compte ? <Link to="/inscription" style={{ color: 'var(--bleu-700)' }}>Créer un compte</Link></p>
+      <p className="lieu" style={{ textAlign: 'center' }}>Pas encore de compte ? <Link to="/inscription" style={{ color: 'var(--p-700)' }}>Créer un compte</Link></p>
     </form>
   )
 }

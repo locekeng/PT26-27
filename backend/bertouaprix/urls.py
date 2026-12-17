@@ -7,6 +7,8 @@ from rest_framework.routers import DefaultRouter
 
 from catalogue.views import (CategorieViewSet, ImageProposeeViewSet, PointVenteViewSet, ProduitViewSet,
                              QuartierViewSet, SynonymeViewSet)
+from lieux.views import LieuViewSet
+from locations.views import AnnonceViewSet
 from moteur.views import EquiteView, OffresProduitView, PanierView, RechercheView
 from releves.views import (AlerteViewSet, BonnesAffairesView, HistoriqueView, NotificationViewSet,
                             ReleveViewSet)
@@ -21,6 +23,8 @@ router.register("synonymes", SynonymeViewSet)
 router.register("points-vente", PointVenteViewSet, basename="pointvente")
 router.register("releves", ReleveViewSet, basename="releve")
 router.register("images-proposees", ImageProposeeViewSet, basename="imageproposee")
+router.register("locations/annonces", AnnonceViewSet, basename="annonce")
+router.register("lieux", LieuViewSet, basename="lieu")
 router.register("alertes", AlerteViewSet, basename="alerte")
 router.register("notifications", NotificationViewSet, basename="notification")
 
